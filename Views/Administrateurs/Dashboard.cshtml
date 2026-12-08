@@ -1,0 +1,90 @@
+﻿@{
+    ViewData["Title"] = "Dashboard Admin";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-shield-check me-2 text-danger"></i>
+        Tableau de bord Admin
+    </h2>
+
+    <!-- Statistiques -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-people fs-2 text-primary mb-2"></i>
+                <div class="fs-3 fw-bold">@ViewBag.TotalUsers</div>
+                <div class="text-muted small">Utilisateurs</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-person-badge fs-2 text-info mb-2"></i>
+                <div class="fs-3 fw-bold">@ViewBag.TotalCandidats</div>
+                <div class="text-muted small">Candidats</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-building fs-2 text-success mb-2"></i>
+                <div class="fs-3 fw-bold">@ViewBag.TotalRecruteurs</div>
+                <div class="text-muted small">Recruteurs</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-briefcase fs-2 text-warning mb-2"></i>
+                <div class="fs-3 fw-bold">@ViewBag.TotalOffres</div>
+                <div class="text-muted small">Offres</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-check-circle fs-2 text-success mb-2"></i>
+                <div class="fs-3 fw-bold">@ViewBag.OffresActives</div>
+                <div class="text-muted small">Offres actives</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-send fs-2 text-danger mb-2"></i>
+                <div class="fs-3 fw-bold">@ViewBag.TotalCandidatures</div>
+                <div class="text-muted small">Candidatures</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <i class="bi bi-people fs-1 text-primary mb-3"></i>
+                <h5 class="fw-bold">Gérer les utilisateurs</h5>
+                <p class="text-muted small">Activer, désactiver ou supprimer des comptes</p>
+                <a asp-action="Utilisateurs" class="btn btn-primary">
+                    <i class="bi bi-arrow-right me-2"></i>Accéder
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <i class="bi bi-briefcase fs-1 text-warning mb-3"></i>
+                <h5 class="fw-bold">Gérer les offres</h5>
+                <p class="text-muted small">Activer ou désactiver les offres publiées</p>
+                <a asp-action="Offres" class="btn btn-warning">
+                    <i class="bi bi-arrow-right me-2"></i>Accéder
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <i class="bi bi-tags fs-1 text-success mb-3"></i>
+                <h5 class="fw-bold">Gérer les catégories</h5>
+                <p class="text-muted small">Ajouter ou supprimer des catégories d'offres</p>
+                <a asp-controller="Categories" asp-action="Index" class="btn btn-success">
+                    <i class="bi bi-arrow-right me-2"></i>Accéder
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

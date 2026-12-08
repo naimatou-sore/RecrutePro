@@ -1,0 +1,103 @@
+﻿@model Recrutement.ViewModels.OffreViewModel
+@{
+    ViewData["Title"] = "Nouvelle offre";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h3 class="fw-bold mb-4">
+                    <i class="bi bi-plus-circle me-2 text-primary"></i>Publier une offre
+                </h3>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Success"]</div>
+                }
+
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Titre" class="form-label fw-semibold">Titre du poste</label>
+                        <input asp-for="Titre" class="form-control" placeholder="Ex: Développeur Full Stack" />
+                        <span asp-validation-for="Titre" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TypeContrat" class="form-label fw-semibold">Type de contrat</label>
+                            <select asp-for="TypeContrat" class="form-select">
+                                <option value="">-- Choisir --</option>
+                                <option value="CDI">CDI</option>
+                                <option value="CDD">CDD</option>
+                                <option value="Freelance">Freelance</option>
+                                <option value="Stage">Stage</option>
+                                <option value="Alternance">Alternance</option>
+                            </select>
+                            <span asp-validation-for="TypeContrat" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CategorieId" class="form-label fw-semibold">Catégorie</label>
+                            <select asp-for="CategorieId" asp-items="Model.Categories" class="form-select">
+                                <option value="">-- Choisir --</option>
+                            </select>
+                            <span asp-validation-for="CategorieId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Localisation" class="form-label fw-semibold">Localisation</label>
+                            <input asp-for="Localisation" class="form-control" placeholder="Ex: Rabat" />
+                            <span asp-validation-for="Localisation" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NiveauExperience" class="form-label fw-semibold">Niveau requis</label>
+                            <select asp-for="NiveauExperience" class="form-select">
+                                <option value="">-- Choisir --</option>
+                                <option value="Junior">Junior (0-2 ans)</option>
+                                <option value="Intermédiaire">Intermédiaire (2-5 ans)</option>
+                                <option value="Senior">Senior (5+ ans)</option>
+                                <option value="Tous niveaux">Tous niveaux</option>
+                            </select>
+                            <span asp-validation-for="NiveauExperience" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SalaireMin" class="form-label fw-semibold">Salaire min (MAD)</label>
+                            <input asp-for="SalaireMin" class="form-control" type="number" placeholder="Ex: 5000" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SalaireMax" class="form-label fw-semibold">Salaire max (MAD)</label>
+                            <input asp-for="SalaireMax" class="form-control" type="number" placeholder="Ex: 10000" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DateExpiration" class="form-label fw-semibold">Date d'expiration</label>
+                        <input asp-for="DateExpiration" class="form-control" type="date" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label fw-semibold">Description du poste</label>
+                        <textarea asp-for="Description" class="form-control" rows="6"
+                                  placeholder="Décrivez le poste, les missions, les prérequis..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-send me-2"></i>Publier l'offre
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

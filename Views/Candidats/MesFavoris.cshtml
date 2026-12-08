@@ -1,0 +1,100 @@
+﻿@model IEnumerable<Recrutement.Models.Favori>
+@{
+    ViewData["Title"] = "Mes favoris";
+}
+
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">
+                <i class="fa fa-heart text-primary me-2"></i>Mes offres favorites
+            </h2>
+            <a asp-action="Explorer" class="btn btn-primary">
+                <i class="fa fa-search me-2"></i>Explorer les offres
+            </a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fa fa-heart fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Aucune offre en favori pour l'instant</p>
+                <a asp-action="Explorer" class="btn btn-primary">
+                    Explorer les offres
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var favori in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-primary">
+                                        @favori.Offre.TypeContrat
+                                    </span>
+                                    <small class="text-muted">
+                                        <i class="fa fa-heart text-danger me-1"></i>
+                                        @favori.DateAjout.ToString("dd/MM/yyyy")
+                                    </small>
+                                </div>
+                                <h5 class="fw-bold">@favori.Offre.Titre</h5>
+                                <p class="text-muted small mb-1">
+                                    <i class="fa fa-building me-1"></i>
+                                    @favori.Offre.Recruteur?.NomEntreprise
+                                </p>
+                                <p class="text-muted small mb-1">
+                                    <i class="fa fa-map-marker-alt me-1"></i>
+                                    @favori.Offre.Localisation
+                                </p>
+                                <p class="text-muted small mb-3">
+                                    <i class="fa fa-tag me-1"></i>
+                                    @favori.Offre.Categorie?.Nom
+                                </p>
+                                @if (favori.Offre.SalaireMin.HasValue)
+                                {
+                                    <p class="text-muted small mb-3">
+                                        <i class="fa fa-money-bill-alt me-1"></i>
+                                        @favori.Offre.SalaireMin?.ToString("N0") —
+                                        @favori.Offre.SalaireMax?.ToString("N0") MAD
+                                    </p>
+                                }
+                            </div>
+                            <div class="card-footer bg-transparent border-0 px-4 pb-4">
+                                <div class="d-flex gap-2">
+                                    <a asp-controller="Candidatures"
+                                       asp-action="Postuler"
+                                       asp-route-id="@favori.OffreId"
+                                       class="btn btn-primary btn-sm flex-fill">
+                                        <i class="fa fa-paper-plane me-1"></i>Postuler
+                                    </a>
+                                    <form asp-action="SupprimerFavori" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="favoriId"
+                                               value="@favori.Id" />
+                                        <button type="submit"
+                                                class="btn btn-outline-danger btn-sm"
+                                                onclick="return confirm('Retirer des favoris ?')">
+                                            <i class="fa fa-heart-broken"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,168 @@
+﻿@model IEnumerable<Recrutement.Models.Candidature>
+@{
+    ViewData["Title"] = "Mes candidatures";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-send me-2 text-primary"></i>Mes candidatures
+    </h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">Vous n'avez pas encore postulé à une offre</p>
+            <a asp-action="Explorer" class="btn btn-primary">Explorer les offres</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var c in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4">
+
+                            <!-- Statut + Type contrat -->
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="badge bg-primary">@c.Offre.TypeContrat</span>
+                                @{
+                                    var badgeClass = c.Statut switch
+                                    {
+                                        "Acceptée" => "bg-success",
+                                        "Refusée"  => "bg-danger",
+                                        "Vue"      => "bg-info",
+                                        _          => "bg-warning text-dark"
+                                    };
+                                }
+                                <span class="badge @badgeClass">@c.Statut</span>
+                            </div>
+
+                            <!-- Infos offre -->
+                            <h5 class="fw-bold">@c.Offre.Titre</h5>
+                            <p class="text-muted small mb-1">
+                                <i class="fa fa-building me-1"></i>
+                                @c.Offre.Recruteur?.NomEntreprise
+                            </p>
+                            <p class="text-muted small mb-1">
+                                <i class="bi bi-calendar me-1"></i>
+                                Postulé le @c.DateCandidature.ToString("dd/MM/yyyy")
+                            </p>
+                            @if (c.DateReponse.HasValue)
+                            {
+                                <p class="text-muted small mb-1">
+                                    <i class="bi bi-reply me-1"></i>
+                                    Réponse le @c.DateReponse.Value.ToString("dd/MM/yyyy")
+                                </p>
+                            }
+
+                            <!-- Bloc candidature acceptée -->
+                            @if (c.Statut == "Acceptée")
+                            {
+                                <!-- Bouton contacter recruteur -->
+                                <div class="mt-3">
+                                    <form asp-controller="Conversations"
+                                          asp-action="Creer" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="recruteurId"
+                                               value="@c.Offre.Recruteur.Id"/>
+                                        <input type="hidden" name="offreId"
+                                               value="@c.OffreId"/>
+                                        <button type="submit"
+                                                class="btn btn-primary btn-sm w-100">
+                                            <i class="fa fa-comment me-1"></i>
+                                            Contacter le recruteur
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Evaluation recruteur -->
+                                @if (c.Evaluations?.FirstOrDefault() is { } evaluation)
+                                {
+                                    <div class="mt-3 p-3 bg-light rounded-3">
+                                        <p class="fw-semibold small mb-1">
+                                            <i class="fa fa-star text-warning me-1"></i>
+                                            Évaluation du recruteur :
+                                        </p>
+                                        <div class="mb-1">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fa fa-star @(i <= evaluation.Note ? "text-warning" : "text-muted")"></i>
+                                            }
+                                            <span class="ms-2 small fw-bold">
+                                                @evaluation.Note/5
+                                            </span>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(evaluation.Commentaire))
+                                        {
+                                            <p class="small text-muted mb-0 fst-italic">
+                                                "@evaluation.Commentaire"
+                                            </p>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="mt-3 p-2 bg-light rounded-3">
+                                        <p class="small text-muted mb-0">
+                                            <i class="fa fa-clock me-1"></i>
+                                            Évaluation en attente...
+                                        </p>
+                                    </div>
+                                }
+
+                                <!-- Entretien planifié -->
+                                @if (c.Entretiens != null && c.Entretiens.Any())
+                                {
+                                    var entretien = c.Entretiens.First();
+                                    <div class="mt-3 p-3 border border-success rounded-3">
+                                        <p class="fw-semibold small text-success mb-1">
+                                            <i class="fa fa-calendar-check me-1"></i>
+                                            Entretien planifié !
+                                        </p>
+                                        <p class="small mb-1">
+                                            <i class="fa fa-calendar me-1"></i>
+                                            @entretien.DateEntretien.ToString("dd/MM/yyyy à HH:mm")
+                                        </p>
+                                        <p class="small mb-1">
+                                            <i class="fa fa-video me-1"></i>
+                                            @entretien.Type
+                                        </p>
+                                        @if (!string.IsNullOrEmpty(entretien.Lien))
+                                        {
+                                            <a href="@entretien.Lien" target="_blank"
+                                               class="btn btn-success btn-sm mt-1">
+                                                <i class="fa fa-video me-1"></i>Rejoindre
+                                            </a>
+                                        }
+                                        @if (!string.IsNullOrEmpty(entretien.Lieu))
+                                        {
+                                            <p class="small mb-0">
+                                                <i class="fa fa-map-marker-alt me-1"></i>
+                                                @entretien.Lieu
+                                            </p>
+                                        }
+                                        <span class="badge bg-success mt-1">
+                                            @entretien.Statut
+                                        </span>
+                                    </div>
+                                }
+                            }
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

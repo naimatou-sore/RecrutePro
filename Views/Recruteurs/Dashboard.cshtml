@@ -1,0 +1,141 @@
+﻿@model Recrutement.Models.Recruteur
+@{
+    ViewData["Title"] = "Dashboard Recruteur";
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold">
+                <i class="bi bi-speedometer2 me-2 text-primary"></i>
+                Bonjour, @ViewBag.NomEntreprise
+            </h2>
+            <p class="text-muted">Voici un résumé de votre activité</p>
+        </div>
+        <div class="col-auto">
+            <a asp-controller="Offres" asp-action="Create"
+               class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Publier une offre
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-briefcase fs-4 text-primary"></i>
+                    </div>
+                    <div>
+                        <div class="fs-3 fw-bold">@ViewBag.TotalOffres</div>
+                        <div class="text-muted small">Total offres</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-check-circle fs-4 text-success"></i>
+                    </div>
+                    <div>
+                        <div class="fs-3 fw-bold">@ViewBag.OffresActives</div>
+                        <div class="text-muted small">Offres actives</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-people fs-4 text-warning"></i>
+                    </div>
+                    <div>
+                        <div class="fs-3 fw-bold">@ViewBag.TotalCandidatures</div>
+                        <div class="text-muted small">Candidatures reçues</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-danger bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-bell fs-4 text-danger"></i>
+                    </div>
+                    <div>
+                        <div class="fs-3 fw-bold">@ViewBag.NouvellesCandidatures</div>
+                        <div class="text-muted small">En attente</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dernières offres -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-transparent border-0 pt-4 px-4">
+            <h5 class="fw-bold mb-0">Mes offres récentes</h5>
+        </div>
+        <div class="card-body px-4">
+            @if (!Model.Offres.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-briefcase fs-1 text-muted"></i>
+                    <p class="text-muted mt-3">Aucune offre publiée pour l'instant</p>
+                    <a asp-controller="Offres" asp-action="Create" class="btn btn-primary">
+                        Publier ma première offre
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Titre</th>
+                                <th>Type</th>
+                                <th>Candidatures</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var offre in Model.Offres.Take(5))
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@offre.Titre</td>
+                                    <td><span class="badge bg-primary">@offre.TypeContrat</span></td>
+                                    <td>@offre.Candidatures.Count candidature(s)</td>
+                                    <td>
+                                        <span class="badge @(offre.EstActive ? "bg-success" : "bg-secondary")">
+                                            @offre.Statut
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Offres" asp-action="Candidatures"
+                                           asp-route-id="@offre.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Voir
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-end">
+                    <a asp-controller="Offres" asp-action="Index"
+                       class="btn btn-outline-primary btn-sm">
+                        Voir toutes mes offres →
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

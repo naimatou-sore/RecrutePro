@@ -1,0 +1,150 @@
+﻿@model Recrutement.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Inscription";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inscription — Recrutement</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+</head>
+
+
+
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+
+
+<body class="bg-light">
+    <div class="container">
+        <div class="row justify-content-center mt-4 mb-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 rounded-4 p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-person-plus-fill fs-1 text-primary"></i>
+                        <h3 class="mt-2 fw-bold">Créer un compte</h3>
+                        <p class="text-muted">Rejoignez la plateforme</p>
+                    </div>
+
+                    <form asp-action="Register" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- Choix du rôle -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Je suis</label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check flex-fill border rounded-3 p-3" id="card-candidat">
+                                    <input class="form-check-input" type="radio" name="Role"
+                                           id="roleCandidat" value="Candidat" checked
+                                           onchange="toggleRole()" />
+                                    <label class="form-check-label w-100" for="roleCandidat">
+                                        <i class="bi bi-person-badge me-2 text-primary"></i>
+                                        <strong>Candidat</strong>
+                                        <div class="text-muted small">Je cherche un emploi</div>
+                                    </label>
+                                </div>
+                                <div class="form-check flex-fill border rounded-3 p-3" id="card-recruteur">
+                                    <input class="form-check-input" type="radio" name="Role"
+                                           id="roleRecruteur" value="Recruteur"
+                                           onchange="toggleRole()" />
+                                    <label class="form-check-label w-100" for="roleRecruteur">
+                                        <i class="bi bi-building me-2 text-success"></i>
+                                        <strong>Recruteur</strong>
+                                        <div class="text-muted small">Je recrute des talents</div>
+                                    </label>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Role" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Infos personnelles -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Prenom" class="form-label fw-semibold">Prénom</label>
+                                <input asp-for="Prenom" class="form-control" placeholder="Prénom" />
+                                <span asp-validation-for="Prenom" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Nom" class="form-label fw-semibold">Nom</label>
+                                <input asp-for="Nom" class="form-control" placeholder="Nom" />
+                                <span asp-validation-for="Nom" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input asp-for="Email" class="form-control" placeholder="votre@email.com" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="MotDePasse" class="form-label fw-semibold">Mot de passe</label>
+                                <input asp-for="MotDePasse" class="form-control" placeholder="Min. 6 caractères" />
+                                <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ConfirmMotDePasse" class="form-label fw-semibold">Confirmation</label>
+                                <input asp-for="ConfirmMotDePasse" class="form-control" placeholder="Répétez" />
+                                <span asp-validation-for="ConfirmMotDePasse" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Champs Recruteur (cachés par défaut) -->
+                        <div id="champsRecruteur" style="display:none;">
+                            <hr />
+                            <p class="fw-semibold text-success mb-3">
+                                <i class="bi bi-building me-2"></i>Informations entreprise
+                            </p>
+                            <div class="mb-3">
+                                <label asp-for="NomEntreprise" class="form-label fw-semibold">Nom de l'entreprise</label>
+                                <input asp-for="NomEntreprise" class="form-control" placeholder="Ex: Tech Corp" />
+                                <span asp-validation-for="NomEntreprise" class="text-danger small"></span>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Secteur" class="form-label fw-semibold">Secteur</label>
+                                    <input asp-for="Secteur" class="form-control" placeholder="Ex: Informatique" />
+                                    <span asp-validation-for="Secteur" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Localisation" class="form-label fw-semibold">Localisation</label>
+                                    <input asp-for="Localisation" class="form-control" placeholder="Ex: Rabat" />
+                                    <span asp-validation-for="Localisation" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-2">
+                            <i class="bi bi-check-circle me-2"></i>Créer mon compte
+                        </button>
+                    </form>
+
+                    <hr class="my-3" />
+                    <p class="text-center text-muted mb-0">
+                        Déjà un compte ?
+                        <a asp-action="Login" class="text-primary fw-semibold">Se connecter</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleRole() {
+            const isRecruteur = document.getElementById('roleRecruteur').checked;
+            document.getElementById('champsRecruteur').style.display = isRecruteur ? 'block' : 'none';
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

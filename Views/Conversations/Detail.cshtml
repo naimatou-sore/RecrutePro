@@ -1,0 +1,102 @@
+﻿@model Recrutement.Models.Conversation
+@{
+    ViewData["Title"] = "Conversation";
+    int userId = (int)ViewBag.UserId;
+    string role = Context.Session.GetString("UserRole") ?? "";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- En-tête -->
+            <div class="card border-0 shadow-sm rounded-4 mb-3">
+                <div class="card-body p-3 d-flex align-items-center gap-3">
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-2">
+                        <i class="bi bi-person text-primary"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0">
+                            @if (role == "Candidat")
+                            {
+                                @Model.Recruteur?.NomEntreprise
+                            }
+                            else
+                            {
+                                @(Model.Candidat?.User?.Prenom + " "
+                                                            + Model.Candidat?.User?.Nom)
+                                                        }
+                        </h6>
+                        @if (Model.Offre != null)
+                        {
+                            <small class="text-muted">
+                                <i class="bi bi-briefcase me-1"></i>@Model.Offre.Titre
+                            </small>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div class="card border-0 shadow-sm rounded-4 mb-3"
+                 style="height: 450px; overflow-y: auto;" id="messagesContainer">
+                <div class="card-body p-4">
+                    @if (!Model.Messages.Any())
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-chat fs-1"></i>
+                            <p class="mt-2">Démarrez la conversation !</p>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var msg in Model.Messages
+                                            .OrderBy(m => m.DateEnvoi))
+                        {
+                            bool estMoi = msg.ExpediteurId == userId;
+                            <div class="d-flex @(estMoi ? "justify-content-end" : "") mb-3">
+                                <div class="@(estMoi ? "bg-primary text-white" : "bg-light")
+                                                    rounded-4 p-3"
+                                     style="max-width: 70%;">
+                                    <p class="mb-1">@msg.Contenu</p>
+                                    <small class="@(estMoi ? "text-white-50" : "text-muted")">
+                                        @msg.DateEnvoi.ToString("dd/MM HH:mm")
+                                    </small>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <!-- Zone de saisie -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-3">
+                    <form asp-controller="Messages" asp-action="Envoyer" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="conversationId" value="@Model.Id" />
+                        <div class="d-flex gap-2">
+                            <input type="text" name="contenu" class="form-control"
+                                   placeholder="Écrivez votre message..." required
+                                   autocomplete="off" />
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Scroll automatique vers le bas
+        var container = document.getElementById('messagesContainer');
+        if (container) container.scrollTop = container.scrollHeight;
+    </script>
+}

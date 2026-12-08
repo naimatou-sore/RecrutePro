@@ -1,0 +1,168 @@
+﻿@model Recrutement.Models.Candidat
+@{
+    ViewData["Title"] = "Dashboard Candidat";
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold">
+                <i class="bi bi-person-circle me-2 text-primary"></i>
+                Bonjour, @ViewBag.NomComplet
+            </h2>
+            <p class="text-muted">Bienvenue sur votre espace candidat</p>
+        </div>
+        <div class="col-auto">
+            <a asp-action="Explorer" class="btn btn-primary">
+                <i class="bi bi-search me-2"></i>Explorer les offres
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-send fs-4 text-primary"></i>
+                    </div>
+                    <div>
+                        <div class="fs-3 fw-bold">@ViewBag.TotalCandidatures</div>
+                        <div class="text-muted small">Candidatures envoyées</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-clock fs-4 text-warning"></i>
+                    </div>
+                    <div>
+                        <div class="fs-3 fw-bold">@ViewBag.EnAttente</div>
+                        <div class="text-muted small">En attente</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-check-circle fs-4 text-success"></i>
+                    </div>
+                    <div>
+                        <div class="fs-3 fw-bold">@ViewBag.Acceptees</div>
+                        <div class="text-muted small">Acceptées</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-danger bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-x-circle fs-4 text-danger"></i>
+                    </div>
+                    <div>
+                        <div class="fs-3 fw-bold">@ViewBag.Refusees</div>
+                        <div class="text-muted small">Refusées</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Notifications -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-bell me-2 text-warning"></i>Notifications
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    @if (ViewBag.Notifications != null &&
+                                        ((List<Recrutement.Models.Notification>)ViewBag.Notifications).Any())
+                    {
+                        foreach (var notif in
+                        (List<Recrutement.Models.Notification>)ViewBag.Notifications)
+                        {
+                            <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+                                <div class="bg-warning bg-opacity-10 rounded-circle p-2">
+                                    <i class="bi bi-bell text-warning"></i>
+                                </div>
+                                <div>
+                                    <p class="fw-semibold mb-0 small">@notif.Titre</p>
+                                    <p class="text-muted mb-0 small">@notif.Contenu</p>
+                                    <small class="text-muted">
+                                        @notif.DateCreation.ToString("dd/MM/yyyy HH:mm")
+                                    </small>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-3">Aucune notification</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Profil rapide -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-person me-2 text-primary"></i>Mon profil
+                    </h5>
+                    <a asp-action="Profil" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-pencil me-1"></i>Modifier
+                    </a>
+                </div>
+                <div class="card-body px-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <span class="text-muted small">Titre :</span><br />
+                                <strong>@(string.IsNullOrEmpty(Model.Titre) ? "Non renseigné" : Model.Titre)</strong>
+                            </p>
+                            <p class="mb-2">
+                                <span class="text-muted small">Localisation :</span><br />
+                                <strong>@(string.IsNullOrEmpty(Model.Localisation) ? "Non renseignée" : Model.Localisation)</strong>
+                            </p>
+                            <p class="mb-2">
+                                <span class="text-muted small">Disponibilité :</span><br />
+                                <strong>@(string.IsNullOrEmpty(Model.Disponibilite) ? "Non renseignée" : Model.Disponibilite)</strong>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <span class="text-muted small">Expérience :</span><br />
+                                <strong>@Model.AnneesExperience an(s)</strong>
+                            </p>
+                            <p class="mb-2">
+                                <span class="text-muted small">Compétences :</span><br />
+                                @if (Model.Competences.Any())
+                                {
+                                    foreach (var comp in Model.Competences.Take(4))
+                                    {
+                                        <span class="badge bg-primary me-1">@comp.Nom</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Aucune compétence ajoutée</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

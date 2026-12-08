@@ -1,0 +1,173 @@
+﻿@model Recrutement.ViewModels.CandidatProfileViewModel
+@{
+    ViewData["Title"] = "Mon profil";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Infos personnelles -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h3 class="fw-bold mb-4">
+                    <i class="bi bi-person me-2 text-primary"></i>Mon profil candidat
+                </h3>
+
+                <form asp-action="Profil" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <!-- Photo actuelle -->
+                    @if (!string.IsNullOrEmpty(Model.PhotoActuelle))
+                    {
+                        <div class="text-center mb-4">
+                            <img src="@Model.PhotoActuelle" alt="Photo"
+                                 class="rounded-circle border"
+                                 style="width:100px;height:100px;object-fit:cover" />
+                        </div>
+                    }
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Prenom" class="form-label fw-semibold">Prénom</label>
+                            <input asp-for="Prenom" class="form-control" />
+                            <span asp-validation-for="Prenom" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Nom" class="form-label fw-semibold">Nom</label>
+                            <input asp-for="Nom" class="form-control" />
+                            <span asp-validation-for="Nom" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                        <input asp-for="Email" class="form-control" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Titre" class="form-label fw-semibold">Titre professionnel</label>
+                        <input asp-for="Titre" class="form-control"
+                               placeholder="Ex: Développeur Full Stack" />
+                        <span asp-validation-for="Titre" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Bio" class="form-label fw-semibold">Bio</label>
+                        <textarea asp-for="Bio" class="form-control" rows="4"
+                                  placeholder="Parlez de vous..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Localisation" class="form-label fw-semibold">Localisation</label>
+                            <input asp-for="Localisation" class="form-control" placeholder="Ex: Rabat" />
+                            <span asp-validation-for="Localisation" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Disponibilite" class="form-label fw-semibold">Disponibilité</label>
+                            <select asp-for="Disponibilite" class="form-select">
+                                <option value="Immédiat">Immédiat</option>
+                                <option value="1 mois">1 mois</option>
+                                <option value="2 mois">2 mois</option>
+                                <option value="3 mois">3 mois</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AnneesExperience" class="form-label fw-semibold">
+                            Années d'expérience
+                        </label>
+                        <input asp-for="AnneesExperience" class="form-control" type="number" min="0" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Photo" class="form-label fw-semibold">Photo de profil</label>
+                        <input asp-for="Photo" class="form-control" type="file" accept="image/*" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="CV" class="form-label fw-semibold">CV (PDF)</label>
+                        <input asp-for="CV" class="form-control" type="file" accept=".pdf" />
+                        @if (!string.IsNullOrEmpty(Model.CVActuel))
+                        {
+                            <a href="@Model.CVActuel" target="_blank" class="small text-primary mt-1 d-block">
+                                <i class="bi bi-file-pdf me-1"></i>Voir mon CV actuel
+                            </a>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-2"></i>Enregistrer
+                        </button>
+                        <a asp-action="Dashboard" class="btn btn-outline-secondary px-4">Retour</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Compétences -->
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-4">
+                    <i class="bi bi-stars me-2 text-warning"></i>Mes compétences
+                </h5>
+
+                <!-- Liste des compétences -->
+                @if (Model.Competences.Any())
+                {
+                    <div class="mb-4">
+                        @foreach (var comp in Model.Competences)
+                        {
+                            <div class="d-flex align-items-center justify-content-between
+                                                border rounded-3 p-2 mb-2">
+                                <div>
+                                    <span class="fw-semibold">@comp.Nom</span>
+                                    <span class="badge bg-light text-dark border ms-2">@comp.Niveau</span>
+                                </div>
+                                <form asp-action="SupprimerCompetence" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@comp.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <!-- Ajouter une compétence -->
+                <form asp-action="AjouterCompetence" method="post" class="row g-3">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-6">
+                        <input type="text" name="nom" class="form-control"
+                               placeholder="Ex: C#, React, SQL..." required />
+                    </div>
+                    <div class="col-md-4">
+                        <select name="niveau" class="form-select">
+                            <option value="Débutant">Débutant</option>
+                            <option value="Intermédiaire">Intermédiaire</option>
+                            <option value="Expert">Expert</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-warning w-100">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>

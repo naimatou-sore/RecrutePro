@@ -1,0 +1,102 @@
+﻿@{
+    ViewData["Title"] = "Planifier un entretien";
+    var candidature = ViewBag.Candidature as Recrutement.Models.Candidature;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+
+                <!-- Infos candidat -->
+                <div class="bg-primary bg-opacity-10 rounded-3 p-3 mb-4">
+                    <h5 class="fw-bold text-primary mb-1">
+                        <i class="fa fa-user me-2"></i>
+                        @candidature?.Candidat?.User?.Prenom
+                        @candidature?.Candidat?.User?.Nom
+                    </h5>
+                    <p class="text-muted mb-0">
+                        <i class="fa fa-briefcase me-1"></i>
+                        @candidature?.Offre?.Titre
+                    </p>
+                </div>
+
+                <h4 class="fw-bold mb-4">
+                    <i class="fa fa-calendar-alt me-2 text-primary"></i>
+                    Planifier un entretien
+                </h4>
+
+                <form asp-action="PlanifierEntretien" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="candidatureId"
+                           value="@candidature?.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Date et heure de l'entretien
+                        </label>
+                        <input type="datetime-local" name="dateEntretien"
+                               class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Type d'entretien</label>
+                        <select name="type" class="form-select" required
+                                onchange="toggleChamps(this.value)">
+                            <option value="">-- Choisir --</option>
+                            <option value="Présentiel">Présentiel</option>
+                            <option value="Visio">Visioconférence</option>
+                            <option value="Téléphone">Téléphone</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="champLien" style="display:none">
+                        <label class="form-label fw-semibold">
+                            Lien de visioconférence
+                        </label>
+                        <input type="text" name="lien" class="form-control"
+                               placeholder="https://meet.google.com/..." />
+                    </div>
+
+                    <div class="mb-3" id="champLieu" style="display:none">
+                        <label class="form-label fw-semibold">Adresse</label>
+                        <input type="text" name="lieu" class="form-control"
+                               placeholder="Adresse de l'entreprise..." />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Notes / Instructions
+                        </label>
+                        <textarea name="notes" class="form-control" rows="4"
+                                  placeholder="Documents à apporter, dress code...">
+                        </textarea>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fa fa-calendar-check me-2"></i>
+                            Planifier l'entretien
+                        </button>
+                        <a asp-action="Candidatures"
+                           asp-route-id="@candidature?.OffreId"
+                           class="btn btn-outline-secondary px-4">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleChamps(type) {
+            document.getElementById('champLien').style.display =
+                type === 'Visio' ? 'block' : 'none';
+            document.getElementById('champLieu').style.display =
+                type === 'Présentiel' ? 'block' : 'none';
+        }
+    </script>
+}

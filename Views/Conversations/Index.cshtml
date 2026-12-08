@@ -1,0 +1,83 @@
+﻿@model IEnumerable<Recrutement.Models.Conversation>
+@{
+    ViewData["Title"] = "Mes conversations";
+    string role = Context.Session.GetString("UserRole") ?? "";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-chat-dots me-2 text-primary"></i>Mes conversations
+    </h2>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-chat fs-1 text-muted"></i>
+            <p class="text-muted mt-3">Aucune conversation pour l'instant</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var conv in Model)
+            {
+                var dernierMessage = conv.Messages
+                .OrderByDescending(m => m.DateEnvoi)
+                .FirstOrDefault();
+                var nonLus = conv.Messages.Count(m => !m.EstLu);
+
+                <div class="col-12">
+                    <a asp-action="Detail" asp-route-id="@conv.Id"
+                       class="text-decoration-none">
+                        <div class="card border-0 shadow-sm rounded-4 p-3
+                                            hover-shadow">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-primary bg-opacity-10
+                                                    rounded-circle p-3">
+                                    <i class="bi bi-person fs-4 text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="fw-bold mb-0 text-dark">
+                                            @if (role == "Candidat")
+                                            {
+                                                @conv.Recruteur?.NomEntreprise
+                                            }
+                                            else
+                                            {
+                                                @(conv.Candidat?.User?.Prenom + " "
+                                                                                    + conv.Candidat?.User?.Nom)
+                                                                        }
+                                    </h6>
+                                    <small class="text-muted">
+                                        @(dernierMessage?.DateEnvoi
+                                                                            .ToString("dd/MM HH:mm") ?? "")
+                                </small>
+                            </div>
+                            @if (conv.Offre != null)
+                                    {
+                                        <small class="text-primary">
+                                            <i class="bi bi-briefcase me-1"></i>
+                                            @conv.Offre.Titre
+                                        </small>
+                                    }
+                                <p class="text-muted small mb-0 mt-1">
+                                    @(dernierMessage?.Contenu.Length > 60
+                                                                    ? dernierMessage.Contenu.Substring(0, 60) + "..."
+                                                                    : dernierMessage?.Contenu ?? "Aucun message")
+                            </p>
+                        </div>
+                        @if (nonLus > 0)
+                                {
+                                    <span class="badge bg-primary rounded-pill">
+                                        @nonLus
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,62 @@
+﻿@model Recrutement.ViewModels.CandidatureViewModel
+@{
+    ViewData["Title"] = "Postuler";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+
+                <!-- Infos offre -->
+                <div class="bg-primary bg-opacity-10 rounded-3 p-3 mb-4">
+                    <h5 class="fw-bold text-primary mb-1">@Model.TitreOffre</h5>
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-building me-1"></i>@Model.NomEntreprise
+                    </p>
+                </div>
+
+                <h4 class="fw-bold mb-4">
+                    <i class="bi bi-send me-2 text-primary"></i>Envoyer ma candidature
+                </h4>
+
+                <form asp-action="Postuler" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="OffreId" />
+                    <input type="hidden" asp-for="TitreOffre" />
+                    <input type="hidden" asp-for="NomEntreprise" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="LettreMotivation" class="form-label fw-semibold">
+                            Lettre de motivation
+                            <span class="text-muted small">(minimum 50 caractères)</span>
+                        </label>
+                        <textarea asp-for="LettreMotivation" class="form-control" rows="8"
+                                  placeholder="Expliquez pourquoi vous êtes le bon candidat...">
+                        </textarea>
+                        <span asp-validation-for="LettreMotivation" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="CVJoint" class="form-label fw-semibold">
+                            CV (optionnel)
+                            <span class="text-muted small">— PDF uniquement</span>
+                        </label>
+                        <input asp-for="CVJoint" class="form-control" type="file" accept=".pdf" />
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-send me-2"></i>Envoyer ma candidature
+                        </button>
+                        <a asp-controller="Candidats" asp-action="Explorer"
+                           class="btn btn-outline-secondary px-4">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+﻿@model IEnumerable<Recrutement.Models.Offre>
+@{
+    ViewData["Title"] = "Mes offres";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">
+            <i class="bi bi-briefcase me-2 text-primary"></i>Mes offres
+        </h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Nouvelle offre
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-briefcase fs-1 text-muted"></i>
+            <p class="text-muted mt-3">Aucune offre publiée</p>
+            <a asp-action="Create" class="btn btn-primary">Créer une offre</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var offre in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="badge bg-primary">@offre.TypeContrat</span>
+                                <span class="badge @(offre.EstActive ? "bg-success" : "bg-secondary")">
+                                    @offre.Statut
+                                </span>
+                            </div>
+                            <h5 class="fw-bold">@offre.Titre</h5>
+                            <p class="text-muted small">
+                                <i class="bi bi-geo-alt me-1"></i>@offre.Localisation
+                            </p>
+                            <p class="text-muted small">
+                                <i class="bi bi-tag me-1"></i>@offre.Categorie?.Nom
+                            </p>
+                            <p class="text-muted small">
+                                <i class="bi bi-people me-1"></i>
+                                @offre.Candidatures.Count candidature(s)
+                            </p>
+                            <p class="text-muted small">
+                                <i class="bi bi-calendar me-1"></i>
+                                Publiée le @offre.DatePublication.ToString("dd/MM/yyyy")
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 px-4 pb-4">
+                            <div class="d-flex gap-2">
+                                <a asp-action="Candidatures" asp-route-id="@offre.Id"
+                                   class="btn btn-outline-primary btn-sm flex-fill">
+                                    <i class="bi bi-people"></i> Candidatures
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@offre.Id"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="Supprimer" asp-route-id="@offre.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Supprimer cette offre ?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

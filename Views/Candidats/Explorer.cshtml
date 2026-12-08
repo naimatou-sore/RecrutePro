@@ -1,0 +1,138 @@
+﻿@model IEnumerable<Recrutement.Models.Offre>
+@{
+    ViewData["Title"] = "Explorer les offres";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-search me-2 text-primary"></i>Explorer les offres
+    </h2>
+
+    <!-- Filtres -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <form asp-action="Explorer" method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="recherche" class="form-control"
+                       placeholder="Rechercher un poste..."
+                       value="@ViewBag.Recherche" />
+            </div>
+            <div class="col-md-2">
+                <select name="typeContrat" class="form-select">
+                    <option value="">Tous les contrats</option>
+                    <option value="CDI" selected="@(ViewBag.TypeContrat == "CDI")">CDI</option>
+                    <option value="CDD" selected="@(ViewBag.TypeContrat == "CDD")">CDD</option>
+                    <option value="Freelance" selected="@(ViewBag.TypeContrat == "Freelance")">Freelance</option>
+                    <option value="Stage" selected="@(ViewBag.TypeContrat == "Stage")">Stage</option>
+                    <option value="Alternance" selected="@(ViewBag.TypeContrat == "Alternance")">Alternance</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="categorieId" class="form-select">
+                    <option value="">Toutes les catégories</option>
+                    @if (ViewBag.Categories != null)
+                    {
+                        foreach (var cat in (List<Recrutement.Models.Categorie>)ViewBag.Categories)
+                        {
+                            <option value="@cat.Id"
+                                    selected="@(ViewBag.CategorieId == cat.Id)">
+                                @cat.Nom
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="localisation" class="form-control"
+                       placeholder="Ville..."
+                       value="@ViewBag.Localisation" />
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Résultats -->
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-search fs-1 text-muted"></i>
+            <p class="text-muted mt-3">Aucune offre trouvée</p>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-3">@Model.Count() offre(s) trouvée(s)</p>
+        <div class="row g-4">
+            @foreach (var offre in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="badge bg-primary">@offre.TypeContrat</span>
+                                <span class="text-muted small">
+                                    @offre.DatePublication.ToString("dd/MM/yyyy")
+                                </span>
+                            </div>
+                            <h5 class="fw-bold">@offre.Titre</h5>
+                            <p class="text-muted small mb-1">
+                                <i class="bi bi-building me-1"></i>
+                                @offre.Recruteur?.NomEntreprise
+                            </p>
+                            <p class="text-muted small mb-1">
+                                <i class="bi bi-geo-alt me-1"></i>@offre.Localisation
+                            </p>
+                            <p class="text-muted small mb-1">
+                                <i class="bi bi-tag me-1"></i>@offre.Categorie?.Nom
+                            </p>
+                            @if (offre.SalaireMin.HasValue && offre.SalaireMax.HasValue)
+                            {
+                                <p class="text-muted small mb-1">
+                                    <i class="bi bi-cash me-1"></i>
+                                    @offre.SalaireMin?.ToString("N0") —
+                                    @offre.SalaireMax?.ToString("N0") MAD
+                                </p>
+                            }
+                        <p class="text-muted small mb-3">
+                            <i class="bi bi-bar-chart me-1"></i>@offre.NiveauExperience
+                        </p>
+                        <p class="small">
+                            @(offre.Description.Length > 100
+                                                    ? offre.Description.Substring(0, 100) + "..."
+                                                    : offre.Description)
+                    </p>
+
+
+
+                            <div class="card-footer bg-transparent border-0 px-4 pb-4">
+                                <div class="d-flex gap-2">
+                                    <!-- Bouton Favori -->
+                                    <form asp-action="AjouterFavori" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="offreId" value="@offre.Id" />
+                                        <button type="submit" class="btn btn-light btn-square"
+                                                title="Ajouter aux favoris">
+                                            <i class="far fa-heart text-primary"></i>
+                                        </button>
+                                    </form>
+                                    <!-- Bouton Postuler -->
+                                    <a asp-controller="Candidatures"
+                                       asp-action="Postuler"
+                                       asp-route-id="@offre.Id"
+                                       class="btn btn-primary flex-fill">
+                                        <i class="fa fa-paper-plane me-2"></i>Postuler
+                                    </a>
+                                </div>
+                            </div>
+
+                </div>
+                
+            </div>
+        </div>
+                }
+        </div>
+    }
+</div>

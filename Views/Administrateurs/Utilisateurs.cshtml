@@ -1,0 +1,92 @@
+﻿@model IEnumerable<Recrutement.Models.User>
+@{
+    ViewData["Title"] = "Gestion des utilisateurs";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">
+            <i class="bi bi-people me-2 text-primary"></i>Utilisateurs
+        </h2>
+        <a asp-action="Dashboard" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Retour
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Nom</th>
+                            <th>Email</th>
+                            <th>Rôle</th>
+                            <th>Inscription</th>
+                            <th>Statut</th>
+                            <th class="pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-semibold">
+                                    @user.Prenom @user.Nom
+                                </td>
+                                <td class="text-muted">@user.Email</td>
+                                <td>
+                                    @{
+                                        var roleClass = user.Role switch
+                                        {
+                                            "Administrateur" => "bg-danger",
+                                            "Recruteur" => "bg-success",
+                                            _ => "bg-primary"
+                                        };
+                                    }
+                                    <span class="badge @roleClass">@user.Role</span>
+                                </td>
+                                <td class="text-muted small">
+                                    @user.DateCreation.ToString("dd/MM/yyyy")
+                                </td>
+                                <td>
+                                    <span class="badge @(user.EstActif ? "bg-success" : "bg-secondary")">
+                                        @(user.EstActif ? "Actif" : "Inactif")
+                                    </span>
+                                </td>
+                                <td class="pe-4">
+                                    <div class="d-flex gap-2">
+                                        <form asp-action="ToggleActif" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@user.Id" />
+                                            <button type="submit"
+                                                    class="btn btn-sm @(user.EstActif ? "btn-outline-warning" : "btn-outline-success")">
+                                                <i class="bi @(user.EstActif ? "bi-pause" : "bi-play")"></i>
+                                            </button>
+                                        </form>
+                                        <form asp-action="SupprimerUser" method="post"
+                                              onsubmit="return confirm('Supprimer cet utilisateur ?')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@user.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
