@@ -26,7 +26,7 @@ entreprises et candidats, sans intermédiaire.
 3. Dans la Console du Gestionnaire de Package : `Update-Database`
 4. Lancer le projet avec F5
 
-## Auteurs
+## Auteur
 
-Isaac Compaoré, Yacert Ouattara, Maryam Salissou, Naimatou Soré
+Naimatou Soré
 Encadrant : M. Youness Ettazarini, ISMAGI, 2025/2026
